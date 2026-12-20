@@ -69,6 +69,7 @@ const says = {
   "may:mixes": "Takes over the mixes that Mint itself kept until now.",
   "may:new-songs": "Can ask for new songs in a member’s name, as if they had pressed the button.",
   "may:dj": "Takes over the settings of the DJ that was a part of Mint, with the keys of its voice and its writer.",
+  "may:spotify": "Takes over the Spotify app that was set up in Mint, with its keys.",
   "may:songs": "Can read the files of songs that members play.",
   "may:server": "Sees how much room is left on this server.",
   packs: "Can download large files for itself, such as models. Mint says first how large they are.",
@@ -85,6 +86,8 @@ export function sentences(asks) {
     if (kind === "needs") return [`Works together with another plugin: ${title(what)}.`];
     if (kind === "uses") return [`Makes use of another plugin if it is there: ${title(what)}.`];
     if (kind === "voices") return [`Browsers can download a voice for it from ${what}. It speaks there and nothing is sent away.`];
+    if (kind === "links") return [`Reads links to ${what} that members paste.`];
+    if (kind === "signs-in") return [`Members can sign in at ${what} and pick from their own library there.`];
     if (kind === "gives") return [`Does work for other plugins: ${what}.`];
     // A permission nobody described here must never go unsaid.
     throw new Error(`plugins.mjs has no sentence for "${ask}"`);
