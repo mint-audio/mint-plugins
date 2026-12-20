@@ -3,7 +3,7 @@
   "name": "Mint",
   "description": "Plugins made by the people who make Mint.",
   "key": "qDJBuSfn+Mj0vXgrqDcsydJMvpN1yfrG+Tksx9xLdYk=",
-  "serial": 1797751176,
+  "serial": 1797757910,
   "plugins": [
     {
       "id": "karaoke",
@@ -232,6 +232,45 @@
             "shows:app",
             "uses:mix",
             "voices:huggingface.co"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spotify",
+      "name": "Spotify",
+      "description": "Brings your music over from Spotify: public playlists and albums from a link, or your liked songs, playlists and albums after signing in.",
+      "maker": "Mint",
+      "icon": "spotify/icon.svg",
+      "does": [
+        "import",
+        "feature"
+      ],
+      "runs_for": [
+        "plugins",
+        "imports"
+      ],
+      "protocol": 2,
+      "versions": [
+        {
+          "version": "1.0.0",
+          "packages": {
+            "linux-aarch64": {
+              "file": "spotify/spotify-1.0.0-linux-aarch64.mintplugin",
+              "bytes": 1599497,
+              "sha256": "a5aa1d48d53af6b955fe1267deeaf63cc8285c8d9d4ab63fd44930eee216d489"
+            },
+            "linux-x86_64": {
+              "file": "spotify/spotify-1.0.0-linux-x86_64.mintplugin",
+              "bytes": 1703344,
+              "sha256": "77f2b05494aaaa29d4dbfb1ae86bb4acff4776cb700eabf611a7c6b14efa8386"
+            }
+          },
+          "asks": [
+            "data",
+            "may:spotify",
+            "links:open.spotify.com",
+            "signs-in:accounts.spotify.com"
           ]
         }
       ]
