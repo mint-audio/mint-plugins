@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="DJ">
+  <defs>
+    <radialGradient id="back" cx=".5" cy=".38" r=".9">
+      <stop offset="0" stop-color="#0f66cf"/>
+      <stop offset=".55" stop-color="#0b58b8"/>
+      <stop offset="1" stop-color="#08408c"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#back)"/>
+  <g transform="translate(64 80) scale(16)" fill="none" stroke-width="2.6" stroke-linejoin="round">
+    <path transform="translate(.5 .5)" stroke="#2ea6d6" stroke-opacity=".55" d="M12 3.2c3.2 0 5.1 1.4 6.4 3.3 1.5 2.2 2.6 3.6 1.6 6.3-.9 2.5-2.6 4.8-5.6 5.4-2.4.5-4.1-.2-5.6-1.4-1.8-1.5-3.7-2.8-3.4-5.6.3-3 2.2-5 4-6.4 1-.8 1.8-1.6 2.6-1.6Z"/>
+    <path stroke="#1be58a" d="M12 3.2c3.2 0 5.1 1.4 6.4 3.3 1.5 2.2 2.6 3.6 1.6 6.3-.9 2.5-2.6 4.8-5.6 5.4-2.4.5-4.1-.2-5.6-1.4-1.8-1.5-3.7-2.8-3.4-5.6.3-3 2.2-5 4-6.4 1-.8 1.8-1.6 2.6-1.6Z"/>
+  </g>
+</svg>
