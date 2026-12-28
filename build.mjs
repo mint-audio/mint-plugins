@@ -10,6 +10,8 @@ if (!signed) throw new Error("Say where the signed plugins are: node build.mjs F
 const ADDRESS = "https://mint-audio.github.io/mint-plugins/", MINT = "https://github.com/mint-audio/mint", DOCS = `${MINT}/blob/develop/docs`;
 const list = JSON.parse(await readFile(join(signed, "mint-source.json"), "utf8"));
 
+// The page for developers is only there while there is something locked to show: see gate.mjs.
+const gate = await readFile(join(here, "developers.json"), "utf8").then(JSON.parse, error => { if (error.code === "ENOENT") return null; throw error; });
 const esc = text => String(text).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const sizes = { "app-now-playing": [780, 1688], "dj-phone": [390, 844], dj: [1080, 560], garden: [780, 1688] };
 const logo = `<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#3fe0a0"/><path d="M9 21.5c0-6.6 4.6-11.2 14-11.5-.2 9.4-4.9 14-11.5 14-.9 0-1.7-.1-2.5-.3Z" fill="#04140d"/><path d="M9.5 22.5 17 15" stroke="#3fe0a0" stroke-width="1.6" stroke-linecap="round"/></svg>`;
@@ -30,7 +32,7 @@ function page({ up, at, title, about, body, top = "" }) {
 <link rel="preload" href="${up}fonts/figtree.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${up}site.css?${style}"></head><body>
 <a class="skip" href="#main">Skip to the page</a>
 ${body({ bar, picture, up })}
-<footer><div class="wrap"><p>Mint is free and open source, under the MIT license.</p><a href="${DOCS}/README.md">Docs</a><a href="${MINT}">GitHub</a><a href="${MINT}/discussions">Ask something</a><a href="${up}credits/">Music in the pictures</a></div></footer>
+<footer><div class="wrap"><p>Mint is free and open source, under the MIT license.</p><a href="${DOCS}/README.md">Docs</a><a href="${MINT}">GitHub</a><a href="${MINT}/discussions">Ask something</a><a href="${up}credits/">Music in the pictures</a>${gate ? `<a href="${up}developers/">For developers</a>` : ""}</div></footer>
 <script src="${up}site.js" defer></script></body></html>
 `;
 }
@@ -79,6 +81,12 @@ const credits = page({
   up: "../", at: "credits/", title: "Music in the pictures", about: "The albums that can be seen in the pictures on this site, with their artists and licenses.",
   body: ({ bar }) => `<div class="shop">${bar}</div><main id="main" class="wrap plain" style="padding-top:24px"><h1>Music in the pictures</h1><p class="lead">These artists let everybody use their music. The covers belong to the same albums. The lyrics in the pictures are made up.</p><ul class="credits">${music.albums.map(a => `<li><a href="${esc(a.link)}">${esc(a.title)}</a> by ${esc(a.artist)}, <a href="${esc(a.licenseUrl)}">${esc(a.license)}</a></li>`).join("")}</ul></main>`,
 });
+const developers = gate && page({
+  up: "../", at: "developers/", title: "For Mint’s developers", about: "Plugins in development, for people with the password.",
+  body: ({ bar, up }) => `<div class="shop">${bar}</div><main id="main" class="wrap plain" style="padding-top:24px"><h1>For developers</h1><p class="lead">Plugins we are still working on. Ask us for the password.</p>
+<form id="gate" class="row" data-locked="${esc(JSON.stringify(gate))}"><input name="password" type="password" required autocomplete="current-password" placeholder="Password" aria-label="Password" aria-describedby="said"><button class="btn">Open</button></form><p class="note" id="said" role="status"></p>
+<div id="open" hidden><h2 tabindex="-1">Add them to your Mint</h2><p>Run this once on the computer that runs Mint:</p>${code("-")}<p>Mint shows a key. It has to be <b id="key"></b>.</p><p style="margin-top:24px">Then see what there is, and install one by its name:</p>${code("mint plugins\nmint plugins install NAME")}<p class="note">The command has your access in it, so please don’t pass it on. If mint isn’t found, write ~/mint-server/bin/mint instead.</p></div></main><script src="${up}developers.js" defer></script>`,
+}).replace("<title>", '<meta name="robots" content="noindex"><title>');
 const lost = page({ up: "/mint-plugins/", at: "404.html", title: "Not here", about: "This page isn’t here.", body: ({ bar, up }) => `<div class="shop">${bar}</div><main id="main" class="wrap plain"><h1>This page isn’t here</h1><p class="lead">It may have moved.</p><a class="btn" href="${up}">To the start</a></main>` });
 
 await rm(out, { recursive: true, force: true });
@@ -95,9 +103,10 @@ for (const { id, icon, versions } of list.plugins) {
     await writeFile(join(out, file), data);
   }
 }
+if (gate) await cp(join(here, "developers.js"), join(out, "developers.js"));
 const write = async (at, text) => { await mkdir(join(out, at, ".."), { recursive: true }); await writeFile(join(out, at), text); };
-const pages = [["index.html", home], ["plugins/index.html", shop], ["credits/index.html", credits], ["404.html", lost], ...plugins.map(p => [`plugins/${p.id}/index.html`, one(p)])];
+const pages = [["index.html", home], ["plugins/index.html", shop], ["credits/index.html", credits], ["404.html", lost], ...(gate ? [["developers/index.html", developers]] : []), ...plugins.map(p => [`plugins/${p.id}/index.html`, one(p)])];
 for (const [at, text] of pages) await write(at, text);
-await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.filter(([at]) => at !== "404.html").map(([at]) => `<url><loc>${ADDRESS}${at.replace("index.html", "")}</loc></url>`).join("")}</urlset>`);
+await write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.filter(([at]) => !["404.html", "developers/index.html"].includes(at)).map(([at]) => `<url><loc>${ADDRESS}${at.replace("index.html", "")}</loc></url>`).join("")}</urlset>`);
 await write(".nojekyll", "");
 console.log(`${pages.length} pages and ${list.plugins.length} plugins are in ${out}`);
